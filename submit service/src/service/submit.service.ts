@@ -1,4 +1,5 @@
 
+
 import { Findproblem } from "../api/get_problem.api.js";
 import { submissionQueue } from "../config/redis.config.js";
 import type { CreateSubmissionDTO } from "../dto/submit.dto.js";
@@ -6,11 +7,12 @@ import { createsubmit } from "../repository/submission.repo.js";
 
 export const CreateProblemSubmit=async(data:CreateSubmissionDTO)=>{
     try{
-     const problem=await Findproblem(data.problemId)  ;
-     if(problem) {
+     const problem:any=await Findproblem(data.problemId)  ;
+    
+     if(problem.data) {
         const result=await createsubmit(data);
         const submitdata={
-            problem:problem,
+            problem:problem.data,
             language:data.language,
             code:data.code
         }
@@ -18,7 +20,7 @@ export const CreateProblemSubmit=async(data:CreateSubmissionDTO)=>{
              attempts: 3,
              backoff: { type: 'exponential', delay: 1000 },            
         })
-
+        
       return result;
      }
      else{

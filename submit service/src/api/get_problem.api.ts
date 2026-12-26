@@ -2,9 +2,7 @@ import axios from 'axios';
 
 export const Findproblem=async(id:string)=>{
   try{
-    const response = await axios.post(process.env.FIND_PROBLEM_API!, {
-     id:id,
-     });
+    const response = await axios.get(`${process.env.FIND_PROBLEM_API}/${id}`!);
    return response;
   }
   catch(e){

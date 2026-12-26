@@ -24,7 +24,11 @@ export const find_problems=async(req:Request,res:Response)=>{
 
 export const find_problem_by_id=async(req:Request,res:Response)=>{
   try{
-   const result=await FindProblem(req.body);
+    const id =req.params.id;
+     if (typeof id !== "string") {
+      return res.status(400).json({ error: "Invalid or missing ID" });
+         }
+   const result=await FindProblem(id);
    res.send(result);
   }
   catch(e){
