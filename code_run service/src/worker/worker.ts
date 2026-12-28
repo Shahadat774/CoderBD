@@ -1,24 +1,30 @@
-import { Worker } from 'bullmq';
-import { connection } from '../config/redis.config.js';
 
+import { Worker } from 'bullmq';
+import { runAllTestCases } from '../docker/run_all_testcase.js';
+import { connection } from '../config/redis.config.js';
 
 const submitWorker = new Worker(
   'submit',
   async (job) => {
-    console.log(`Processing job ${job.id} (${job.name}):`, job.data);
-    // Perform your background task here
-    return { deliveredTo: job.data.to };
+    const { problem, code, language = 'py' } = job.data.data;
+
+    // Run ALL test cases inside 1 single container (no loop needed here!)
+    const verdictResult = await runAllTestCases(language, code, problem, 2000);
+
+    console.log(`Job ${job.id} finished:`, verdictResult);
+
+    // TODO: Save verdictResult.status to MongoDB
+    // await updateSubmissionStatus(submissionId, verdictResult);
+
+    return verdictResult;
   },
   {
-    connection: connection,
-    concurrency: 5,
+    connection,
+    concurrency: 2,
   }
 );
-
-submitWorker.on('completed', (job, result) => {
-  console.log(`Job ${job.id} completed:`, result);
-});
 
 submitWorker.on('failed', (job, err) => {
   console.error(`Job ${job?.id} failed:`, err.message);
 });
+

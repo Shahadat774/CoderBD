@@ -12,7 +12,7 @@ export const CreateProblemSubmit=async(data:CreateSubmissionDTO)=>{
      if(problem.data) {
         const result=await createsubmit(data);
         const submitdata={
-            problem:problem.data,
+            problem:problem.data.testcase,
             language:data.language,
             code:data.code
         }

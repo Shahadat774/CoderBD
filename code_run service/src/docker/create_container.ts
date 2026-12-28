@@ -5,7 +5,7 @@ const docker = new Docker();
 
 export async function runContainer(
   code: string,
-  stdin = '9',
+  stdin = '',
   timeoutMs = 2000
 ): Promise<{ stdout: string; stderr: string; exitCode: number; timedOut: boolean }> {
   let container: Docker.Container | null = null;
