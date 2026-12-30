@@ -22,18 +22,18 @@ export async function runContainer(
   try {
     const b64Code = Buffer.from(code).toString('base64');
 
-    // 1. Write all inputs into in_0.txt, in_1.txt, ...
+    
     const writeInputs = testcases
       .map((tc, i) => `echo "${Buffer.from(tc.input).toString('base64')}" | base64 -d > in_${i}.txt`)
       .join(' && ');
 
-    // 2. Run code against each input file with `timeout` and print a separator
+    
     const runBin = language === 'py' ? 'python3 copy.py' : './main';
     const runAll = testcases
       .map((_, i) => `timeout ${timeoutSec} ${runBin} < in_${i}.txt || exit $?; echo "===END==="`)
       .join(' && ');
 
-    // 3. Combine into one command (compiles C++ once!)
+    
     const cmd =
       language === 'py'
         ? `echo "${b64Code}" | base64 -d > copy.py && ${writeInputs} && ${runAll}`
@@ -68,11 +68,11 @@ export async function runContainer(
     docker.modem.demuxStream(Readable.from(logBuffer), stdoutStream, stderrStream);
     await new Promise((r) => setImmediate(r));
 
-    // 4. Check exit code (Alpine `timeout` exits with 124 or 143 on TLE)
+    
     if (status.StatusCode === 124 || status.StatusCode === 143) return 'tle';
     if (status.StatusCode !== 0) return 'runtime_error';
 
-    // 5. Split outputs by `===END===` and compare with expected outputs
+    
     const outputs = stdout.split('===END===');
     for (let i = 0; i < testcases.length; i++) {
       if (normalize(outputs[i] || '') !== normalize(testcases[i]?.output ?? '')) {
@@ -82,7 +82,6 @@ export async function runContainer(
 
     return 'accepted';
   } finally {
-    // Removed ONLY ONCE per job!
     if (container) {
       await container.remove({ force: true }).catch(() => {});
     }

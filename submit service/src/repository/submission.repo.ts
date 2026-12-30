@@ -19,3 +19,20 @@ export const findallsubmission=async()=>{
         return e
     }
 } 
+
+export const updatesubmission_status=async(id:string,status:string)=>{
+    try{
+    const updatedresult = await Submission.findByIdAndUpdate(
+      id,
+       { $set: { status: status } },
+          { 
+          returnDocument: 'after',
+          runValidators: true      
+           }
+            );
+        return updatedresult;    
+    }
+    catch(e){
+        return e
+    }
+} 
